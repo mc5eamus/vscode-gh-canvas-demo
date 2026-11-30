@@ -5,7 +5,7 @@ import { createPulseLab } from "../canvas.mjs";
 import { createSimulation } from "../simulation.mjs";
 
 test("synthetic scenarios, invalid input, bounded history, snapshots, and reset", () => {
-  const dispatch = createSimulation();
+  const dispatch = createSimulation(() => 0);
   const initial = dispatch("get_state");
   assert.equal(initial.simulationOnly, true);
   assert.equal(initial.scenario, "steady");
@@ -38,6 +38,70 @@ test("synthetic scenarios, invalid input, bounded history, snapshots, and reset"
   assert.equal(reset.scenario, "steady");
   assert.equal(reset.attempts, 0);
   assert.deepEqual(reset.history, []);
+});
+
+test("readings sample independent Gaussian values and preserve previous attempts", () => {
+  const radius = 1 - Math.exp(-0.5);
+  const draws = [radius, 0, 0, 0, radius, 0.5, radius, 0.5, radius, 0, 0, 0];
+  let index = 0;
+  const dispatch = createSimulation(() => {
+    assert.ok(index < draws.length, "Unexpected random draw.");
+    return draws[index++];
+  });
+  const first = dispatch("take_reading");
+  assert.deepEqual(first.history[0].values, { systolic: 128, diastolic: 76, pulse: 60 });
+  assert.deepEqual(dispatch("get_state"), first);
+  dispatch("set_scenario", { scenario: "elevated" });
+  const second = dispatch("take_reading");
+  assert.deepEqual(second.history[0].values, { systolic: 136, diastolic: 98, pulse: 84 });
+  assert.deepEqual(second.history[1], first.history[0]);
+  dispatch("set_scenario", { scenario: "motion" });
+  assert.equal(dispatch("take_reading").history[0].values, null);
+  dispatch("reset");
+  assert.equal(index, draws.length);
+});
+
+test("Gaussian samples have the requested centers, spreads, and bell-shaped distribution", () => {
+  let seed = 0x5eed;
+  const dispatch = createSimulation(() => {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  });
+  const deviations = { systolic: 10, diastolic: 6, pulse: 8 };
+  for (const [scenario, means] of Object.entries({
+    steady: { systolic: 118, diastolic: 76, pulse: 68 },
+    elevated: { systolic: 146, diastolic: 92, pulse: 84 },
+  })) {
+    dispatch("set_scenario", { scenario });
+    const readings = Array.from({ length: 10000 }, () => dispatch("take_reading").history[0].values);
+    for (const [metric, mean] of Object.entries(means)) {
+      const values = readings.map((reading) => reading[metric]);
+      assert.ok(values.every((value) => Number.isInteger(value) && value > 0));
+      const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+      const deviation = Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / values.length);
+      assert.ok(Math.abs(average - mean) < deviations[metric] * 0.05, `${scenario} ${metric} mean`);
+      assert.ok(Math.abs(deviation - deviations[metric]) < deviations[metric] * 0.05,
+        `${scenario} ${metric} standard deviation`);
+      const withinTwo = values.filter((value) => Math.abs(value - mean) <= 2 * deviations[metric]).length;
+      assert.ok(withinTwo / values.length > 0.94 && withinTwo / values.length < 0.97,
+        `${scenario} ${metric} Gaussian coverage`);
+    }
+    assert.ok(readings.every((reading) => reading.systolic > reading.diastolic));
+  }
+});
+
+test("invalid Gaussian samples are redrawn rather than clamped or recorded", () => {
+  for (const draws of [
+    [1 - Math.exp(-32), 0.5, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1 - Number.EPSILON / 2, 0.5],
+  ]) {
+    let index = 0;
+    const dispatch = createSimulation(() => draws[index++] ?? 0);
+    const reading = dispatch("take_reading");
+    assert.deepEqual(reading.history[0].values, { systolic: 118, diastolic: 76, pulse: 68 });
+    assert.equal(reading.attempts, 1);
+    assert.equal(index, 12);
+  }
 });
 
 test("SDK declaration and instance lifecycle preserve focus and isolate state", async (t) => {
@@ -102,10 +166,10 @@ test("chat-to-canvas actions and browser actions share state and stream live upd
   assert.equal((await agent("get_state")).attempts, 1);
   await agent("set_scenario", { scenario: "elevated" });
   assert.equal((await nextState()).scenario, "elevated");
-  await agent("take_reading");
+  const reading = await agent("take_reading");
   const updated = await nextState();
   assert.equal(updated.history[0].source, "agent");
-  assert.equal(updated.history[0].values.systolic, 146);
+  assert.deepEqual(updated, reading);
   await post("set_scenario", { scenario: "motion" });
   await nextState();
   await post("take_reading");

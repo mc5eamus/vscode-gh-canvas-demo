@@ -13,7 +13,7 @@ const actions = [
   ["set_scenario", "Select a fictional device scenario, not a patient condition.", {
     scenario: { type: "string", enum: ["steady", "elevated", "motion"] },
   }],
-  ["take_reading", "Generate one fixed synthetic reading or simulated motion error.", {}],
+  ["take_reading", "Generate one Gaussian-random synthetic reading or simulated motion error.", {}],
   ["reset", "Clear this instance's synthetic history and restore the steady scenario.", {}],
 ];
 

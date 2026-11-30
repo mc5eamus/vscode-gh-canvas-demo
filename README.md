@@ -74,6 +74,22 @@ is not sufficient to demonstrate agent collaboration. State is in memory, scoped
 to the open canvas instance, with a bounded recent history. A newly opened
 instance or restarted host starts fresh. This demo does not export patient files.
 
+Steady and Elevated generate a new Gaussian-random synthetic sample for each
+attempt, using these simulation-only means:
+
+| Scenario | Systolic mean (mmHg) | Diastolic mean (mmHg) | Pulse mean (bpm) |
+| --- | --- | --- | --- |
+| Steady | 118 | 76 | 68 |
+| Elevated | 146 | 92 | 84 |
+
+The standard deviations are **10 mmHg systolic**, **6 mmHg diastolic**, and
+**8 bpm pulse** for both scenarios. Each metric is sampled independently and
+rounded to a whole number; samples with nonpositive values or systolic pressure
+not greater than diastolic pressure are redrawn. Motion artifact still produces
+an error with no values. Samples are generated only when taking a reading, not
+when inspecting or rendering state, so humans and agents see the same saved
+result. Rounded values can occasionally repeat.
+
 ### Scenario 1: control the canvas from Copilot chat
 
 With Pulse Lab open, send this in the **same Copilot session**:
@@ -84,8 +100,9 @@ Then inspect the state. Describe only the synthetic result, not a medical findin
 ```
 
 Copilot uses `set_scenario`, `take_reading`, and `get_state`. The open canvas
-should select Elevated, show **146 / 92 mmHg** and **84 bpm**, and add a history
-row marked **agent**, without a refresh. Ask **“Reset Pulse Lab”** and verify
+should select Elevated, show a random synthetic sample centered on
+**146 / 92 mmHg** and **84 bpm**, and add a history row marked **agent**, without
+a refresh. Ask **“Reset Pulse Lab”** and verify
 Steady, zero attempts, and an empty history. These are real shared-state actions,
 not instructions for the user to click the controls.
 
@@ -99,7 +116,7 @@ not instructions for the user to click the controls.
    the scenario, attempt count, and simulated motion error—not invent a reading
    or offer medical advice. The request asks for a summary, not state changes.
 4. Reset the canvas and press the button again to demonstrate the no-readings
-   case. You can also try Steady or Elevated for a fixed synthetic result.
+   case. You can also try Steady or Elevated for a random synthetic result.
 
 The button uses `session.send({ prompt, mode: "enqueue" })`: a busy chat queues the
 request rather than being interrupted. “Sent” confirms submission, not completion
@@ -121,7 +138,7 @@ If `/create-canvas` is available in your session, send:
 
 ```text
 /create-canvas Create a repository-scoped fictional pulse-oximeter bench.
-Use only fixed synthetic data, no patient input, networking, or hardware access.
+Use only synthetic data, no patient input, networking, or hardware access.
 Show a permanent simulation-only notice. Let the human and agent select a
 signal-quality scenario, generate a simulated sample, inspect shared history,
 and reset. Expose agent-callable actions for these controls and open the canvas.
@@ -253,7 +270,8 @@ npm --prefix .github/extensions/pulse-lab test
 The pinned SDK is a **development dependency** for checking the real
 `createCanvas` declaration; the running Copilot host supplies its own compatible
 SDK. Tests use Node's built-in runner—no additional test framework or linter.
-They exercise synthetic scenarios, invalid inputs, bounded history, instance
+They exercise Gaussian sampling with deterministic random inputs, distribution
+means/spreads, invalid-sample redraws, synthetic scenarios, invalid inputs, bounded history, instance
 isolation/cleanup, SDK metadata, HTTP protections, and live SSE updates shared
 between browser requests and agent-action handlers. Canvas-to-chat tests inject
 a fake message sender to verify instance-scoped snapshots, explicit sends only,
@@ -265,7 +283,7 @@ or a remote connection in VS Code.
 | --- | --- |
 | `extension.mjs` | Register the canvas with `joinSession` and forward explicit messages to that session |
 | `canvas.mjs` | Per-instance loopback server, lifecycle, actions, live state stream, and fixed chat requests |
-| `simulation.mjs` | Shared deterministic simulation and ten-attempt history |
+| `simulation.mjs` | Shared Gaussian-random simulation and ten-attempt history |
 | `public/` | Accessible controls and rendering; relative URLs support the remote proxy |
 | `test/canvas.test.mjs` | Built-in Node unit/integration checks |
 

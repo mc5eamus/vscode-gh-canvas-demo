@@ -4,8 +4,26 @@ const scenarios = {
   motion: null,
 };
 
-export function createSimulation() {
+export function createSimulation(random = Math.random) {
   let state = freshState();
+
+  function sample(mean, deviation) {
+    const normal = Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+    return Math.round(mean + deviation * normal);
+  }
+
+  function sampleValues(means) {
+    if (!means) return null;
+    let values;
+    do {
+      values = {
+        systolic: sample(means.systolic, 10),
+        diastolic: sample(means.diastolic, 6),
+        pulse: sample(means.pulse, 8),
+      };
+    } while (values.systolic <= values.diastolic || values.diastolic <= 0 || values.pulse <= 0);
+    return values;
+  }
 
   function freshState() {
     return {
@@ -35,7 +53,7 @@ export function createSimulation() {
           time: new Date().toISOString(),
           scenario: state.scenario,
           source,
-          values: scenarios[state.scenario],
+          values: sampleValues(scenarios[state.scenario]),
           error: state.scenario === "motion" ? "Simulated motion artifact — no reading." : null,
         };
         state.history = [reading, ...state.history].slice(0, 10);

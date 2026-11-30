@@ -18,7 +18,7 @@ function render(state) {
     ? `${latest.values.systolic} / ${latest.values.diastolic}` : "— / —";
   element("pulse").textContent = latest?.values?.pulse ?? "—";
   element("result").textContent = latest
-    ? latest.error ?? `Fixed synthetic ${latest.scenario} sample. Not a clinical finding.`
+    ? latest.error ?? `Random synthetic ${latest.scenario} sample. Not a clinical finding.`
     : "No readings yet. Choose a scenario to begin.";
   element("history").replaceChildren(...state.history.map((reading) => {
     const row = document.createElement("tr");

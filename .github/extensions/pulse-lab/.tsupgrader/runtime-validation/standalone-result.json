@@ -1,0 +1,97 @@
+{
+  "planHash": "a326ef98b334e69a815fcf69cfb1e38b6589bb829340b72d0f4a75711595c27c",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-11-16T16:44:40.7533488Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "syntax-check",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E pulse-lab@1.0.0 check\r\n\u003E node --check extension.mjs \u0026\u0026 node --check canvas.mjs \u0026\u0026 node --check simulation.mjs \u0026\u0026 node --check public/app.js\r\n\r\n",
+        "durationMs": 836
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E pulse-lab@1.0.0 test\r\n\u003E node --test\r\n\r\n\u2714 synthetic scenarios, invalid input, bounded history, snapshots, and reset (3.3106ms)\r\n\u2714 readings sample independent Gaussian values and preserve previous attempts (0.2395ms)\r\n\u2714 Gaussian samples have the requested centers, spreads, and bell-shaped distribution (226.9989ms)\r\n\u2714 invalid Gaussian samples are redrawn rather than clamped or recorded (0.3799ms)\r\n\u2714 SDK declaration and instance lifecycle preserve focus and isolate state (42.6705ms)\r\n\u2714 chat-to-canvas actions and browser actions share state and stream live updates (32.2706ms)\r\n\u2714 HTTP assets and malformed/unauthorized requests (26.7999ms)\r\n\u2714 canvas-to-chat sends only an explicit, instance-scoped synthetic snapshot (11.6241ms)\r\n\u2714 canvas-to-chat rejects malformed and cross-site requests without sending (23.6706ms)\r\n\u2714 canvas-to-chat handles pending sends, failures, and explicit retries (5.9133ms)\r\n\u2139 tests 10\r\n\u2139 suites 0\r\n\u2139 pass 10\r\n\u2139 fail 0\r\n\u2139 cancelled 0\r\n\u2139 skipped 0\r\n\u2139 todo 0\r\n\u2139 duration_ms 595.1788\r\n",
+        "durationMs": 1411,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      }
+    ],
+    "executions": [
+      {
+        "source": "syntax-check",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "check"
+        ],
+        "cwd": "C:\\playground\\roche\\vscode-gh-canvas-demo\\.github\\extensions\\pulse-lab",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v26.13.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.20.0",
+        "cleanup": {
+          "RootProcessId": 59568,
+          "Completed": true,
+          "ProcessesObserved": 10,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\playground\\roche\\vscode-gh-canvas-demo\\.github\\extensions\\pulse-lab",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v26.13.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.20.0",
+        "cleanup": {
+          "RootProcessId": 49428,
+          "Completed": true,
+          "ProcessesObserved": 8,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}
