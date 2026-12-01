@@ -42,6 +42,19 @@
       </div>
       <p id="result">No readings yet. Choose a scenario to begin.</p>
     </section>
+    <section class="panel" aria-labelledby="chart-title">
+      <h2 id="chart-title">Recent measurements</h2>
+      <p id="chart-description">Last ten attempts, oldest to newest. Curves guide the eye between
+        synthetic samples, not continuous measurements. Motion errors leave gaps.</p>
+      <p id="chart-status" role="status">No valid measurements yet. Simulate a reading to plot it.</p>
+      <div id="measurement-chart" aria-describedby="chart-description"></div>
+      <p class="chart-legend">
+        <span class="systolic">Solid: systolic (mmHg)</span>
+        <span class="diastolic">Dashed: diastolic (mmHg)</span>
+        <span class="pulse-series">Dotted: pulse (bpm)</span>
+      </p>
+      <p>Exact values and simulated errors are listed in Shared history below.</p>
+    </section>
     <section class="panel" aria-labelledby="history-title">
       <h2 id="history-title">Shared history <span id="count">0 attempts</span></h2>
       <p>Last ten attempts, newest first. The agent can inspect this exact state.</p>

@@ -90,6 +90,13 @@ an error with no values. Samples are generated only when taking a reading, not
 when inspecting or rendering state, so humans and agents see the same saved
 result. Rounded values can occasionally repeat.
 
+**Recent measurements** plots the last ten attempts oldest to newest with smooth,
+shape-preserving splines and sample markers. Blood pressure (mmHg) and pulse
+(bpm) use separate labeled scales. Motion errors leave gaps rather than invented
+values; a single valid reading appears as points. Curves only guide the eye
+between saved synthetic samples. Exact values remain in Shared history, and
+the graph updates from the same live state as the table and clears on reset.
+
 ### Scenario 1: control the canvas from Copilot chat
 
 With Pulse Lab open, send this in the **same Copilot session**:

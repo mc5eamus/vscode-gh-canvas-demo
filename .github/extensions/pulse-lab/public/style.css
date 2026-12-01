@@ -29,6 +29,15 @@ button { background: #78ddce; color: #0c1423; font-weight: 650; cursor: pointer;
 #count { color: #b7c8df; font-size: .8rem; margin-left: 10px; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; text-align: left; }
+.measurement-chart { display: block; width: 100%; height: auto; }
+.chart-axis { fill: #b7c8df; font: 12px system-ui, sans-serif; }
+.chart-grid { stroke: #334661; stroke-width: 1; }
+.chart-series { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.chart-point { fill: currentColor; }
+.systolic { color: #78ddce; }
+.diastolic { color: #ffda92; }
+.pulse-series { color: #b9a2ff; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: .85rem; }
 th, td { padding: 10px 8px; border-bottom: 1px solid #334661; }
 th { color: #b7c8df; font-size: .8rem; }
 footer { color: #b7c8df; font-size: .85rem; padding: 10px 0; }
